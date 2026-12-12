@@ -22,10 +22,12 @@ int main()
 
 	/* Register slash commands in on_ready */
 	bot.on_ready([&bot](const dpp::ready_t& event) {
+		dpp::slashcommand avatar("avatar", "Show a user's avatar", bot.me.id);
 		if (dpp::run_once<struct register_bot_commands>()) {
 			std::vector<dpp::slashcommand> commands{
 				{ "ping", "Ping pong!", bot.me.id },
-				{ "hi", "Say hi to the bot!", bot.me.id }
+				{ "hi", "Say hi to the bot!", bot.me.id }, 
+				avatar.add_option(dpp::command_option(dpp::co_user, "user", "Whose avatar", true))
 			};
 
 			bot.global_bulk_command_create(commands);
@@ -36,11 +38,21 @@ int main()
 	bot.on_slashcommand([](const dpp::slashcommand_t& event) -> dpp::task<void> {
 		const std::string name = event.command.get_command_name();
 
+		
 		if (name == "ping") {
 			co_await event.co_reply("Pong!");
 		}
 		else if (name == "hi") {
 			co_await event.co_reply("Hello! How are you?");
+		}
+		else if (name == "avatar") {
+		dpp::snowflake id = std::get<dpp::snowflake>(event.get_parameter("user"));
+		const dpp::user& u = event.command.get_resolved_user(id);
+
+		dpp::embed e = dpp::embed()
+			.set_title(u.username + "'s avatar")
+			.set_image(u.get_avatar_url(1024));
+		co_await event.co_reply(dpp::message().add_embed(e));
 		}
 		co_return;
 		});
