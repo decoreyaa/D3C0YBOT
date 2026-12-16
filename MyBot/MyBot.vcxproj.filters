@@ -311,5 +311,8 @@
     <ClInclude Include="dependencies\include\dpp-10.1\dpp\zlibcontext.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="TagStore.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
